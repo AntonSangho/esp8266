@@ -3,21 +3,27 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## 개요
-Adafruit Feather HUZZAH ESP8266 + OLED FeatherWing(128x32)을 사용한 IoT 프로젝트.
-Arduino CLI로 개발하며, 기존 rpi_mqtt 프로젝트의 MQTT 브로커에 연결하여 센서 데이터를 발행한다.
+ESP8266 기반 IoT 프로젝트. Arduino CLI로 개발하며, 기존 rpi_mqtt 프로젝트의 MQTT 브로커에 연결하여 센서 데이터를 발행한다.
 
 ## 하드웨어
-- **보드**: Adafruit Feather HUZZAH ESP8266
+
+### Adafruit Feather HUZZAH ESP8266
 - **디스플레이**: Adafruit OLED FeatherWing (128x32, I2C, 주소 0x3C)
 - **USB 칩**: CP2104
 - **FQBN**: `esp8266:esp8266:huzzah`
+- **내장 LED**: GPIO0 (active low)
 
-### OLED FeatherWing 버튼 핀 (ESP8266)
+#### OLED FeatherWing 버튼 핀
 | 버튼 | GPIO |
 |------|------|
 | A | 0 |
 | B | 16 |
 | C | 2 |
+
+### ESP8266 NodeMCU V3 (ESP-12F)
+- **USB 칩**: CH340
+- **FQBN**: `esp8266:esp8266:nodemcuv2`
+- **내장 LED**: GPIO2 (active low)
 
 ## 개발 환경
 - **도구**: Arduino CLI
@@ -34,10 +40,13 @@ esp8266/
 ├── .gitignore              # config.h 제외
 ├── CLAUDE.md
 ├── Blink/
-│   └── Blink.ino           # LED 점멸 테스트
-└── OLEDWiFi/
-    ├── OLEDWiFi.ino        # OLED + WiFi + MQTT 메인 코드
-    └── config.h            # WiFi/MQTT 설정 (git 추적 안됨)
+│   └── Blink.ino           # LED 점멸 테스트 (Feather HUZZAH)
+├── OLEDWiFi/
+│   ├── OLEDWiFi.ino        # OLED + WiFi + MQTT 메인 코드 (Feather HUZZAH)
+│   └── config.h            # WiFi/MQTT 설정 (git 추적 안됨)
+└── NodeMCU_WiFi/
+    ├── NodeMCU_WiFi.ino    # WiFi 접속 + 자동 재연결 (NodeMCU V3)
+    └── config.h            # WiFi 설정 (git 추적 안됨)
 ```
 
 ## config.h 형식
@@ -66,8 +75,15 @@ const char* mqtt_client_id = "esp8266_pot2";
 
 ## 빌드/업로드
 ```bash
+# Feather HUZZAH
 arduino-cli compile --fqbn esp8266:esp8266:huzzah <프로젝트폴더>
 arduino-cli upload --fqbn esp8266:esp8266:huzzah --port /dev/ttyUSB0 <프로젝트폴더>
+
+# NodeMCU V3
+arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 <프로젝트폴더>
+arduino-cli upload --fqbn esp8266:esp8266:nodemcuv2 --port /dev/ttyUSB0 <프로젝트폴더>
+
+# 시리얼 모니터
 arduino-cli monitor --port /dev/ttyUSB0 --config baudrate=115200
 ```
 
